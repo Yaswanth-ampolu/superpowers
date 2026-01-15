@@ -29,9 +29,12 @@ export function useTestLlm() {
 				},
 			);
 
-			await readStream(stream, (chunk) => {
-				setTestResponse(chunk);
-			});
+			await readStream(stream);
+
+			const successMessage = `Your API key for model ${settings.model} is working perfectly.
+Welcome to Superpowers — your ultimate productivity extension that helps you do more, right from your favorite browser. No more switching tabs. Just ask, and get things done.`;
+
+			setTestResponse(successMessage);
 
 			setIsSuccess(true);
 		} catch (error) {
