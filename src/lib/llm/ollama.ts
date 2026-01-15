@@ -14,6 +14,11 @@ export class OllamaProvider implements LLM {
 			// Use Ollama's native /api/tags endpoint
 			const response = await fetch(`${baseUrl}/api/tags`);
 			if (!response.ok) {
+				if (response.status === 403) {
+					throw new Error(
+						'Connection refused (403). Please stop Ollama and run: OLLAMA_ORIGINS="*" ollama serve',
+					);
+				}
 				throw new Error(
 					`Failed to fetch models from Ollama: ${response.status} ${response.statusText}`,
 				);
@@ -106,6 +111,12 @@ export class OllamaProvider implements LLM {
 			if (error.message.includes("fetch")) {
 				throw new ProviderApiError(
 					`Failed to connect to Ollama at ${baseUrl}. Make sure Ollama is running.`,
+				);
+			}
+
+			if (error.message.includes("403")) {
+				throw new ProviderApiError(
+					`Connection refused (403). Please stop Ollama and run: OLLAMA_ORIGINS="*" ollama serve`,
 				);
 			}
 
